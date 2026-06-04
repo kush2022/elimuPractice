@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CBC Strand Navigator — Mathematics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:  #1A7A4A;
+    --green-light: #E8F5EE;
+    --green-mid: #2EA76A;
+    --amber:  #D97706;
+    --amber-light: #FEF3C7;
+    --red:    #DC2626;
+    --red-light: #FEE2E2;
+    --blue:   #1D4ED8;
+    --blue-light: #EFF6FF;
+    --ink:    #0F1923;
+    --ink-2:  #2D3A46;
+    --ink-3:  #5C6B7A;
+    --ink-4:  #8FA0AD;
+    --line:   #E4EBF0;
+    --surface: #F6F9FC;
+    --white:  #FFFFFF;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --maths: #1D4ED8;
+    --maths-light: #EFF6FF;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--ink); min-height: 100vh; display: flex; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 72px; background: var(--ink);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 0; gap: 6px;
+    position: sticky; top: 0; height: 100vh; flex-shrink: 0;
+  }
+  .sidebar-logo { width:38px;height:38px;background:var(--green-mid);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;font-family:'Sora',sans-serif;font-weight:700;font-size:15px;color:white;letter-spacing:-0.5px; }
+  .nav-item { width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.15s;color:var(--ink-4); }
+  .nav-item:hover { background:rgba(255,255,255,0.08);color:white; }
+  .nav-item.active { background:var(--green-mid);color:white; }
+  .nav-item svg { width:20px;height:20px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round; }
+  .sidebar-spacer { flex:1; }
+
+  /* MAIN */
+  .main { flex:1; display:flex; flex-direction:column; max-width:1040px; }
+
+  /* PAGE HEADER */
+  .page-header {
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 20px 28px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .back-btn {
+    width:34px;height:34px;border-radius:8px;border:1px solid var(--line);
+    background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:var(--ink-3); transition: background 0.15s;
+  }
+  .back-btn:hover { background:var(--surface); }
+  .back-btn svg { width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+  .breadcrumb { display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-4); flex:1; }
+  .breadcrumb .crumb { cursor:pointer;transition:color 0.15s; }
+  .breadcrumb .crumb:hover { color:var(--ink); }
+  .breadcrumb .crumb.active { color:var(--ink);font-weight:500; }
+  .breadcrumb .sep { color:var(--line); }
+
+  /* GRADE TABS */
+  .grade-bar {
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 0 28px;
+    display: flex; align-items: center; gap: 0;
+  }
+  .grade-tab {
+    padding: 12px 16px;
+    font-size: 13px; font-weight: 500;
+    color: var(--ink-3); cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    font-family: inherit;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .grade-tab:hover { color: var(--ink); }
+  .grade-tab.active { color: var(--maths); border-bottom-color: var(--maths); }
+
+  /* CONTENT */
+  .content { flex:1; padding:24px 28px; overflow-y:auto; }
+
+  /* VIEW: SUBJECTS */
+  .subject-grid { display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:14px; }
+  .subject-card {
+    background:white;border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;cursor:pointer;transition:transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .subject-card:hover { transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.07);border-color:var(--maths); }
+  .subject-icon { width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center; }
+  .subject-icon svg { width:22px;height:22px;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round; }
+  .subject-name { font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:var(--ink); }
+  .subject-meta { font-size:12px;color:var(--ink-3); }
+  .subject-progress { margin-top:4px; }
+  .mini-bar { height:4px;background:var(--surface);border-radius:2px;overflow:hidden; }
+  .mini-bar-fill { height:100%;border-radius:2px; }
+  .mini-pct { font-size:11px;color:var(--ink-4);margin-top:4px; }
+
+  /* VIEW: STRANDS */
+  .page-title { font-family:'Sora',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px; }
+  .page-sub { font-size:13px;color:var(--ink-3);margin-bottom:24px; }
+
+  .strand-list { display:flex;flex-direction:column;gap:10px; }
+  .strand-card {
+    background:white;border:1px solid var(--line);border-radius:var(--radius);
+    cursor:pointer;transition:box-shadow 0.15s, border-color 0.15s;overflow:hidden;
+  }
+  .strand-card:hover { box-shadow:0 4px 16px rgba(0,0,0,0.07);border-color:var(--maths); }
+  .strand-header { padding:16px 18px;display:flex;align-items:center;gap:14px; }
+  .strand-num { width:32px;height:32px;border-radius:8px;background:var(--maths-light);color:var(--maths);font-family:'Sora',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .strand-title { font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:var(--ink); }
+  .strand-meta { font-size:12px;color:var(--ink-3);margin-top:2px; }
+  .strand-right { margin-left:auto;display:flex;align-items:center;gap:12px; }
+  .strand-pct { font-size:14px;font-weight:600; }
+  .chevron { width:18px;height:18px;color:var(--ink-4);transition:transform 0.2s;flex-shrink:0; }
+  .strand-card.open .chevron { transform:rotate(90deg); }
+  .substrand-list { border-top:1px solid var(--line);padding:10px 14px;display:none;background:var(--surface);flex-direction:column;gap:6px; }
+  .strand-card.open .substrand-list { display:flex; }
+  .substrand-row {
+    background:white;border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;
+    transition:background 0.15s, border-color 0.15s;
+  }
+  .substrand-row:hover { border-color:var(--maths);background:var(--maths-light); }
+  .substrand-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+  .substrand-name { font-size:13px;font-weight:500;color:var(--ink-2);flex:1; }
+  .substrand-right { display:flex;align-items:center;gap:10px;flex-shrink:0; }
+  .substrand-pct { font-size:12px;font-weight:600; }
+  .qs-badge { font-size:11px;color:var(--ink-4);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:2px 8px; }
+  .status-dot { width:8px;height:8px;border-radius:50%; }
+
+  /* VIEW: QUESTIONS */
+  .q-header { display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px; }
+  .q-meta-strip { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px; }
+  .q-meta-pill { background:white;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--ink-3); }
+
+  .diff-tabs { display:flex;gap:6px;margin-bottom:20px; }
+  .diff-tab { border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:12px;font-weight:500;color:var(--ink-3);cursor:pointer;font-family:inherit;background:white;transition:all 0.15s; }
+  .diff-tab.active { background:var(--maths);border-color:var(--maths);color:white; }
+
+  .q-list { display:flex;flex-direction:column;gap:10px; }
+  .q-card { background:white;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;cursor:pointer;transition:border-color 0.15s, box-shadow 0.15s; }
+  .q-card:hover { border-color:var(--maths);box-shadow:0 4px 14px rgba(0,0,0,0.06); }
+  .q-card.attempted { border-left:3px solid var(--green); }
+  .q-card.wrong { border-left:3px solid var(--red); }
+  .q-top { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px; }
+  .q-num { font-size:11px;font-weight:600;color:var(--ink-4);letter-spacing:0.06em;text-transform:uppercase; }
+  .q-badges { display:flex;gap:6px; }
+  .q-badge { font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500; }
+  .q-text { font-size:14px;color:var(--ink-2);line-height:1.6;margin-bottom:10px; }
+  .q-options { display:grid;grid-template-columns:1fr 1fr;gap:6px; }
+  .q-opt { background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--ink-3);cursor:pointer;transition:all 0.15s;font-family:inherit; }
+  .q-opt:hover { background:var(--maths-light);border-color:var(--maths);color:var(--maths); }
+  .q-opt.correct { background:#DCFCE7;border-color:var(--green);color:var(--green);font-weight:500; }
+  .q-opt.wrong { background:var(--red-light);border-color:var(--red);color:var(--red); }
+  .q-explanation { background:var(--green-light);border:1px solid #BBF7D0;border-radius:8px;padding:12px 14px;font-size:13px;color:var(--green);line-height:1.6;margin-top:10px;display:none; }
+
+  .start-btn { display:inline-flex;align-items:center;gap:6px;background:var(--maths);color:white;border:none;border-radius:9px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.15s; }
+  .start-btn:hover { background:#1840b0; }
+  .start-btn svg { width:14px;height:14px;stroke:white;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+  .content > * { animation:fadeUp 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">CL</div>
+  <div class="nav-item" title="Dashboard" onclick="window.location='dashboard.html'">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  </div>
+  <div class="nav-item active" title="Subjects">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+  </div>
+  <div class="nav-item" title="Practice">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+  </div>
+  <div class="nav-item" title="Progress">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+  </div>
+  <div class="sidebar-spacer"></div>
+  <div class="nav-item" title="Settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <button class="back-btn" onclick="goBack()" aria-label="Back">
+      <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    </button>
+    <div class="breadcrumb" id="breadcrumb">
+      <span class="crumb active" onclick="nav('subjects')">Subjects</span>
+    </div>
+  </div>
+
+  <!-- GRADE TABS -->
+  <div class="grade-bar">
+    <button class="grade-tab active" onclick="setGrade(6,this)">Grade 6</button>
+    <button class="grade-tab" onclick="setGrade(7,this)">Grade 7</button>
+    <button class="grade-tab" onclick="setGrade(8,this)">Grade 8</button>
+    <button class="grade-tab" onclick="setGrade(9,this)">Grade 9</button>
+  </div>
+
+  <!-- CONTENT PANE -->
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────
+const DATA = {
+  6: {
+    subjects: [
+      {
+        id:'maths', name:'Mathematics', color:'#1D4ED8', lightColor:'#EFF6FF',
+        icon:`<svg viewBox="0 0 24 24" stroke="#1D4ED8" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+        strands: 5, mastery: 64,
+        strandList: [
+          {
+            num:'1', name:'Numbers', mastery:75, substrands:[
+              { name:'Place value (up to millions)', mastery:90, qs:14, status:'mastered' },
+              { name:'Fractions — addition & subtraction', mastery:72, qs:18, status:'progressing' },
+              { name:'Fractions — multiplication & division', mastery:55, qs:16, status:'progressing' },
+              { name:'Decimals and percentages', mastery:68, qs:12, status:'progressing' },
+            ],
+            questions:{
+              'Fractions — multiplication & division': [
+                { id:1, text:'What is ¾ × ⅔?', opts:['½','¼','⅜','⅙'], correct:0, diff:'medium', explanation:'Multiply numerators (3×2=6) and denominators (4×3=12) to get 6/12, which simplifies to ½.' },
+                { id:2, text:'Divide ⅝ ÷ ¼. What is the result?', opts:['5/32','2½','1⅛','4'], correct:1, diff:'medium', explanation:'Dividing by a fraction means multiplying by its reciprocal: ⅝ × 4/1 = 20/8 = 2½.' },
+                { id:3, text:'A ribbon is ⅗ m long. It is cut into pieces each ⅙ m long. How many pieces?', opts:['2','3','3.6','4'], correct:1, diff:'hard', explanation:'3/5 ÷ 1/6 = 3/5 × 6 = 18/5 = 3.6. Since we need whole pieces, the answer is 3 complete pieces.' },
+              ]
+            }
+          },
+          {
+            num:'2', name:'Measurements', mastery:60, substrands:[
+              { name:'Area of composite shapes', mastery:50, qs:10, status:'struggling' },
+              { name:'Volume of cuboids', mastery:65, qs:12, status:'progressing' },
+              { name:'Speed, distance and time', mastery:45, qs:14, status:'struggling' },
+              { name:'Time — 24-hour clock', mastery:80, qs:8, status:'mastered' },
+            ],
+            questions:{}
+          },
+          {
+            num:'3', name:'Geometry', mastery:58, substrands:[
+              { name:'Angles on a straight line', mastery:82, qs:10, status:'mastered' },
+              { name:'Properties of triangles', mastery:55, qs:12, status:'progressing' },
+              { name:'Circles — circumference & area', mastery:40, qs:14, status:'struggling' },
+            ],
+            questions:{}
+          },
+          {
+            num:'4', name:'Data handling', mastery:70, substrands:[
+              { name:'Frequency tables', mastery:78, qs:8, status:'progressing' },
+              { name:'Bar graphs and pie charts', mastery:65, qs:12, status:'progressing' },
+              { name:'Mean, mode and median', mastery:55, qs:14, status:'progressing' },
+            ],
+            questions:{}
+          },
+          {
+            num:'5', name:'Algebra', mastery:50, substrands:[
+              { name:'Patterns and sequences', mastery:70, qs:10, status:'progressing' },
+              { name:'Simple equations', mastery:40, qs:14, status:'struggling' },
+              { name:'Forming algebraic expressions', mastery:35, qs:12, status:'struggling' },
+            ],
+            questions:{}
+          },
+        ]
+      },
+      { id:'sci', name:'Integrated Science', color:'#1A7A4A', lightColor:'#E8F5EE', icon:`<svg viewBox="0 0 24 24" stroke="#1A7A4A" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.79 9.57a5 5 0 1 0 6.42 0"/><line x1="12" y1="2" x2="12" y2="9"/></svg>`, strands:4, mastery:58 },
+      { id:'eng', name:'English', color:'#7C3AED', lightColor:'#F5F3FF', icon:`<svg viewBox="0 0 24 24" stroke="#7C3AED" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`, strands:5, mastery:72 },
+      { id:'sw', name:'Kiswahili', color:'#D97706', lightColor:'#FEF3C7', icon:`<svg viewBox="0 0 24 24" stroke="#D97706" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, strands:4, mastery:65 },
+      { id:'ss', name:'Social Studies', color:'#0EA5E9', lightColor:'#E0F2FE', icon:`<svg viewBox="0 0 24 24" stroke="#0EA5E9" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`, strands:4, mastery:70 },
+    ]
+  },
+  7: {
+    subjects: [
+      {
+        id:'maths', name:'Mathematics', color:'#1D4ED8', lightColor:'#EFF6FF',
+        icon:`<svg viewBox="0 0 24 24" stroke="#1D4ED8" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+        strands: 5, mastery: 68,
+        strandList: [
+          {
+            num:'1', name:'Numbers', mastery:78, substrands:[
+              { name:'Integers — operations', mastery:85, qs:16, status:'mastered' },
+              { name:'Rational numbers', mastery:70, qs:14, status:'progressing' },
+              { name:'Powers and roots', mastery:60, qs:12, status:'progressing' },
+              { name:'Rates, ratio and proportion', mastery:75, qs:16, status:'progressing' },
+            ],
+            questions:{
+              'Powers and roots': [
+                { id:1, text:'What is 5³ (5 to the power of 3)?', opts:['15','125','25','1000'], correct:1, diff:'easy', explanation:'5³ means 5 × 5 × 5 = 25 × 5 = 125.' },
+                { id:2, text:'Find √144.', opts:['12','14','11','13'], correct:0, diff:'easy', explanation:'12 × 12 = 144, so √144 = 12.' },
+                { id:3, text:'Which is larger: 2⁵ or 5²?', opts:['2⁵ (32)','5² (25)','They are equal','Cannot tell'], correct:0, diff:'medium', explanation:'2⁵ = 32 and 5² = 25. Therefore 2⁵ is larger.' },
+                { id:4, text:'A square room has an area of 196 m². What is the length of one wall?', opts:['13 m','14 m','15 m','16 m'], correct:1, diff:'hard', explanation:'Area = side². So side = √196 = 14 m.' },
+              ]
+            }
+          },
+          {
+            num:'2', name:'Algebra', mastery:58, substrands:[
+              { name:'Algebraic expressions — simplifying', mastery:65, qs:14, status:'progressing' },
+              { name:'Linear equations (one variable)', mastery:50, qs:16, status:'struggling' },
+              { name:'Linear inequalities', mastery:42, qs:12, status:'struggling' },
+              { name:'Forming equations from word problems', mastery:38, qs:14, status:'struggling' },
+            ],
+            questions:{
+              'Linear equations (one variable)': [
+                { id:1, text:'Solve: 3x + 7 = 22', opts:['x = 5','x = 9','x = 4','x = 6'], correct:0, diff:'medium', explanation:'Subtract 7 from both sides: 3x = 15. Then divide by 3: x = 5.' },
+                { id:2, text:'If 2y − 4 = 10, what is y?', opts:['3','5','7','8'], correct:2, diff:'medium', explanation:'Add 4 to both sides: 2y = 14. Divide by 2: y = 7.' },
+                { id:3, text:'A shopkeeper has n mangoes. After selling 23 he has 41 left. Write and solve the equation.', opts:['n = 18','n = 64','n = 56','n = 60'], correct:1, diff:'hard', explanation:'n − 23 = 41, so n = 41 + 23 = 64.' },
+              ]
+            }
+          },
+          {
+            num:'3', name:'Measurements', mastery:65, substrands:[
+              { name:'Area — triangles and quadrilaterals', mastery:72, qs:14, status:'progressing' },
+              { name:'Surface area of solids', mastery:55, qs:12, status:'progressing' },
+              { name:'Volume — prisms and cylinders', mastery:48, qs:14, status:'struggling' },
+              { name:'Money and financial literacy', mastery:82, qs:10, status:'mastered' },
+            ],
+            questions:{}
+          },
+          {
+            num:'4', name:'Geometry', mastery:60, substrands:[
+              { name:'Angle properties — parallel lines', mastery:68, qs:12, status:'progressing' },
+              { name:'Congruence and similarity', mastery:50, qs:14, status:'struggling' },
+              { name:'Construction of geometrical figures', mastery:55, qs:10, status:'progressing' },
+              { name:'Coordinates and the Cartesian plane', mastery:62, qs:12, status:'progressing' },
+            ],
+            questions:{}
+          },
+          {
+            num:'5', name:'Statistics & Probability', mastery:72, substrands:[
+              { name:'Mean, mode and median from tables', mastery:78, qs:14, status:'progressing' },
+              { name:'Probability — basic events', mastery:65, qs:12, status:'progressing' },
+              { name:'Frequency distribution tables', mastery:70, qs:10, status:'progressing' },
+            ],
+            questions:{}
+          },
+        ]
+      },
+      { id:'sci', name:'Integrated Science', color:'#1A7A4A', lightColor:'#E8F5EE', icon:`<svg viewBox="0 0 24 24" stroke="#1A7A4A" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.79 9.57a5 5 0 1 0 6.42 0"/></svg>`, strands:4, mastery:55 },
+      { id:'eng', name:'English', color:'#7C3AED', lightColor:'#F5F3FF', icon:`<svg viewBox="0 0 24 24" stroke="#7C3AED" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`, strands:5, mastery:76 },
+      { id:'sw', name:'Kiswahili', color:'#D97706', lightColor:'#FEF3C7', icon:`<svg viewBox="0 0 24 24" stroke="#D97706" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, strands:4, mastery:68 },
+      { id:'ss', name:'Social Studies', color:'#0EA5E9', lightColor:'#E0F2FE', icon:`<svg viewBox="0 0 24 24" stroke="#0EA5E9" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`, strands:4, mastery:72 },
+    ]
+  }
+};
+// Fill Grade 8 & 9 as clones for demo
+DATA[8] = JSON.parse(JSON.stringify(DATA[7]));
+DATA[9] = JSON.parse(JSON.stringify(DATA[7]));
+
+// ─── STATE ───────────────────────────────────────────────────────────
+let grade = 6;
+let view = 'subjects'; // subjects | strands | questions
+let selectedSubject = null;
+let selectedSubstrand = null;
+let selectedStrandIdx = null;
+let answeredQs = {};
+let diffFilter = 'all';
+
+// ─── HELPERS ─────────────────────────────────────────────────────────
+function masteryColor(pct) {
+  if (pct >= 80) return '#1A7A4A';
+  if (pct >= 60) return '#1D4ED8';
+  if (pct >= 40) return '#D97706';
+  return '#DC2626';
+}
+function statusLabel(s) {
+  if (s==='mastered') return ['#DCFCE7','#1A7A4A','Mastered'];
+  if (s==='progressing') return ['#EFF6FF','#1D4ED8','Progressing'];
+  return ['#FEE2E2','#DC2626','Needs work'];
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────
+function setGrade(g, btn) {
+  grade = g;
+  document.querySelectorAll('.grade-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  view = 'subjects'; selectedSubject=null; selectedSubstrand=null;
+  render();
+}
+
+function nav(target, subjectId, substrandName, strandIdx) {
+  view = target;
+  if (subjectId !== undefined) selectedSubject = subjectId;
+  if (substrandName !== undefined) selectedSubstrand = substrandName;
+  if (strandIdx !== undefined) selectedStrandIdx = strandIdx;
+  diffFilter = 'all';
+  render();
+}
+
+function goBack() {
+  if (view==='questions') { view='strands'; selectedSubstrand=null; render(); }
+  else if (view==='strands') { view='subjects'; selectedSubject=null; render(); }
+}
+
+// ─── BREADCRUMB ──────────────────────────────────────────────────────
+function renderBreadcrumb() {
+  let parts = [`<span class="crumb ${view==='subjects'?'active':''}" onclick="nav('subjects')">Subjects</span>`];
+  if (view==='strands'||view==='questions') {
+    const subj = DATA[grade].subjects.find(s=>s.id===selectedSubject);
+    parts.push(`<span class="sep">›</span>`);
+    parts.push(`<span class="crumb ${view==='strands'?'active':''}" onclick="nav('strands','${selectedSubject}')">${subj.name}</span>`);
+  }
+  if (view==='questions') {
+    parts.push(`<span class="sep">›</span>`);
+    parts.push(`<span class="crumb active">${selectedSubstrand}</span>`);
+  }
+  document.getElementById('breadcrumb').innerHTML = parts.join('');
+}
+
+// ─── RENDER SUBJECTS ─────────────────────────────────────────────────
+function renderSubjects() {
+  const subjects = DATA[grade].subjects;
+  return `
+    <p class="page-title">Grade ${grade} · All Subjects</p>
+    <p class="page-sub">Select a subject to explore strands and sub-strands.</p>
+    <div class="subject-grid">
+      ${subjects.map(s => `
+        <div class="subject-card" onclick="nav('strands','${s.id}')">
+          <div class="subject-icon" style="background:${s.lightColor}">${s.icon}</div>
+          <div>
+            <div class="subject-name">${s.name}</div>
+            <div class="subject-meta">${s.strandList ? s.strandList.length : s.strands} strands · Grade ${grade}</div>
+          </div>
+          <div class="subject-progress">
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${s.mastery}%;background:${s.color}"></div></div>
+            <div class="mini-pct" style="color:${masteryColor(s.mastery)}">${s.mastery}% mastery</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ─── RENDER STRANDS ──────────────────────────────────────────────────
+function renderStrands() {
+  const subj = DATA[grade].subjects.find(s=>s.id===selectedSubject);
+  if (!subj.strandList) return `<p style="color:var(--ink-3);font-size:14px">Strand data coming soon for this subject.</p>`;
+  return `
+    <p class="page-title">${subj.name}</p>
+    <p class="page-sub">Grade ${grade} · ${subj.strandList.length} strands · ${subj.mastery}% average mastery</p>
+    <div class="strand-list" id="strand-list">
+      ${subj.strandList.map((st, idx) => `
+        <div class="strand-card" id="strand-${idx}">
+          <div class="strand-header" onclick="toggleStrand(${idx})">
+            <div class="strand-num">${st.num}</div>
+            <div>
+              <div class="strand-title">${st.name}</div>
+              <div class="strand-meta">${st.substrands.length} sub-strands</div>
+            </div>
+            <div class="strand-right">
+              <div class="strand-pct" style="color:${masteryColor(st.mastery)}">${st.mastery}%</div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <div class="substrand-list">
+            ${st.substrands.map(ss => {
+              const [bg,fg,label] = statusLabel(ss.status);
+              const hasQs = subj.strandList[idx].questions && subj.strandList[idx].questions[ss.name];
+              return `
+              <div class="substrand-row" onclick="nav('questions','${selectedSubject}','${ss.name}',${idx})">
+                <div class="substrand-dot" style="background:${masteryColor(ss.mastery)}"></div>
+                <div class="substrand-name">${ss.name} ${hasQs ? '<span style="font-size:11px;color:#1D4ED8">✦ has questions</span>' : ''}</div>
+                <div class="substrand-right">
+                  <span class="qs-badge">${ss.qs} Qs</span>
+                  <span class="substrand-pct" style="color:${masteryColor(ss.mastery)}">${ss.mastery}%</span>
+                  <span style="font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;background:${bg};color:${fg}">${label}</span>
+                </div>
+              </div>
+            `}).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function toggleStrand(idx) {
+  const card = document.getElementById('strand-'+idx);
+  card.classList.toggle('open');
+}
+
+// ─── RENDER QUESTIONS ────────────────────────────────────────────────
+function renderQuestions() {
+  const subj = DATA[grade].subjects.find(s=>s.id===selectedSubject);
+  const strand = subj.strandList[selectedStrandIdx];
+  const ss = strand.substrands.find(s=>s.name===selectedSubstrand);
+  const [bg,fg,label] = statusLabel(ss.status);
+  const allQs = (strand.questions && strand.questions[selectedSubstrand]) || [];
+  const qs = diffFilter==='all' ? allQs : allQs.filter(q=>q.diff===diffFilter);
+
+  return `
+    <div class="q-header">
+      <div>
+        <p class="page-title">${selectedSubstrand}</p>
+        <p class="page-sub">${subj.name} · Strand ${strand.num}: ${strand.name}</p>
+      </div>
+      <button class="start-btn">
+        Start adaptive set
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+    <div class="q-meta-strip">
+      <span class="q-meta-pill">Grade ${grade}</span>
+      <span class="q-meta-pill">${ss.qs} questions in bank</span>
+      <span class="q-meta-pill" style="background:${bg};border-color:${bg};color:${fg}">${ss.mastery}% mastery · ${label}</span>
+    </div>
+    <div class="diff-tabs">
+      <button class="diff-tab ${diffFilter==='all'?'active':''}" onclick="setDiff('all')">All difficulties</button>
+      <button class="diff-tab ${diffFilter==='easy'?'active':''}" onclick="setDiff('easy')">Easy</button>
+      <button class="diff-tab ${diffFilter==='medium'?'active':''}" onclick="setDiff('medium')">Medium</button>
+      <button class="diff-tab ${diffFilter==='hard'?'active':''}" onclick="setDiff('hard')">Hard</button>
+    </div>
+    ${allQs.length === 0 ? `
+      <div style="background:white;border:1px solid var(--line);border-radius:var(--radius);padding:40px;text-align:center;color:var(--ink-3)">
+        <div style="font-size:24px;margin-bottom:8px">📚</div>
+        <div style="font-size:14px;font-weight:500;color:var(--ink-2);margin-bottom:4px">Questions loading</div>
+        <div style="font-size:13px">Sample questions for this sub-strand are shown only for highlighted sub-strands. The full bank is built by your content team.</div>
+      </div>
+    ` : qs.length === 0 ? `<p style="font-size:13px;color:var(--ink-3)">No ${diffFilter} questions for this sub-strand yet.</p>` : `
+    <div class="q-list">
+      ${qs.map((q,i) => {
+        const ans = answeredQs[`${grade}-${selectedSubject}-${selectedSubstrand}-${q.id}`];
+        const diffColors = {easy:['#DCFCE7','#1A7A4A'],medium:['#EFF6FF','#1D4ED8'],hard:['#FEE2E2','#DC2626']};
+        const [dc,dt] = diffColors[q.diff] || ['#F1F5F9','#64748B'];
+        return `
+        <div class="q-card ${ans!==undefined?(ans===q.correct?'attempted':'wrong'):''}">
+          <div class="q-top">
+            <span class="q-num">Q${i+1}</span>
+            <div class="q-badges">
+              <span class="q-badge" style="background:${dc};color:${dt}">${q.diff}</span>
+              ${ans!==undefined ? `<span class="q-badge" style="background:${ans===q.correct?'#DCFCE7':'#FEE2E2'};color:${ans===q.correct?'#1A7A4A':'#DC2626'}">${ans===q.correct?'✓ Correct':'✗ Wrong'}</span>` : ''}
+            </div>
+          </div>
+          <p class="q-text">${q.text}</p>
+          <div class="q-options">
+            ${q.opts.map((opt,j) => {
+              let cls = '';
+              if (ans!==undefined) {
+                if (j===q.correct) cls='correct';
+                else if (j===ans && ans!==q.correct) cls='wrong';
+              }
+              return `<button class="q-opt ${cls}" onclick="answer(${q.id},'${selectedSubstrand}',${j},${q.correct})" ${ans!==undefined?'disabled':''}>${opt}</button>`;
+            }).join('')}
+          </div>
+          <div id="exp-${q.id}" class="q-explanation">${q.explanation}</div>
+        </div>
+      `}).join('')}
+    </div>`}
+  `;
+}
+
+function answer(qid, substrand, chosen, correct) {
+  const key = `${grade}-${selectedSubject}-${substrand}-${qid}`;
+  answeredQs[key] = chosen;
+  const exp = document.getElementById('exp-'+qid);
+  if (exp) exp.style.display = 'block';
+  render();
+}
+
+function setDiff(d) {
+  diffFilter = d;
+  render();
+}
+
+// ─── MAIN RENDER ─────────────────────────────────────────────────────
+function render() {
+  renderBreadcrumb();
+  let html = '';
+  if (view==='subjects') html = renderSubjects();
+  else if (view==='strands') html = renderStrands();
+  else if (view==='questions') html = renderQuestions();
+  document.getElementById('content').innerHTML = html;
+  // Re-attach answer state for questions view
+  if (view==='questions') {
+    const subj = DATA[grade].subjects.find(s=>s.id===selectedSubject);
+    const strand = subj.strandList[selectedStrandIdx];
+    const allQs = (strand.questions && strand.questions[selectedSubstrand]) || [];
+    allQs.forEach(q => {
+      const key = `${grade}-${selectedSubject}-${selectedSubstrand}-${q.id}`;
+      if (answeredQs[key] !== undefined) {
+        const exp = document.getElementById('exp-'+q.id);
+        if (exp) exp.style.display = 'block';
+      }
+    });
+  }
+}
+
+render();
+</script>
+</body>
+</html>
